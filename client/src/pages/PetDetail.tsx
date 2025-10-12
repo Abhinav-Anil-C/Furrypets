@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Edit, Trash2, Calendar, Weight, Ruler, Palette } from 'lucide-react';
 import { getPetById, deletePet } from '@/api/pets';
@@ -24,24 +24,24 @@ export function PetDetail() {
     }
   }, [id]);
 
-  const loadPet = async (petId: string) => {
+  const loadPet = useCallback(async (petId: string) => {
     try {
       console.log('Loading pet details:', petId);
       const response = await getPetById(petId);
       setPet(response.pet);
       console.log('Pet details loaded');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading pet:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
       navigate('/');
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast, navigate]);
 
   const handleDelete = async () => {
     if (!pet) return;
@@ -55,11 +55,11 @@ export function PetDetail() {
       });
       console.log('Pet deleted successfully');
       navigate('/');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting pet:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ArrowLeft, Upload, Loader2 } from 'lucide-react';
@@ -43,7 +43,7 @@ export function PetForm() {
     }
   }, [id, isEditMode]);
 
-  const loadPet = async (petId: string) => {
+  const loadPet = useCallback(async (petId: string) => {
     try {
       console.log('Loading pet for editing:', petId);
       const response = await getPetById(petId);
@@ -60,16 +60,16 @@ export function PetForm() {
       setValue('photo', pet.photo);
       setImagePreview(pet.photo);
       console.log('Pet data loaded for editing');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading pet:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
       navigate('/');
     }
-  };
+  }, [setValue, toast, navigate]);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -105,11 +105,11 @@ export function PetForm() {
         console.log('Pet created successfully');
         navigate('/');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving pet:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     } finally {

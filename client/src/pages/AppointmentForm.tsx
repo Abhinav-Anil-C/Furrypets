@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { ArrowLeft, Loader2 } from 'lucide-react';
@@ -48,7 +48,7 @@ export function AppointmentForm() {
     }
   }, [id, isEditMode]);
 
-  const loadPets = async () => {
+  const loadPets = useCallback(async () => {
     try {
       console.log('Loading pets for appointment form...');
       const response = await getPets();
@@ -57,17 +57,17 @@ export function AppointmentForm() {
         setValue('petId', response.pets[0]._id);
       }
       console.log('Pets loaded');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading pets:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     }
-  };
+  }, [isEditMode, setValue, toast]);
 
-  const loadAppointment = async (appointmentId: string) => {
+  const loadAppointment = useCallback(async (appointmentId: string) => {
     try {
       console.log('Loading appointment for editing:', appointmentId);
       const response = await getAppointmentById(appointmentId);
@@ -81,16 +81,16 @@ export function AppointmentForm() {
       setValue('reminder', appointment.reminder);
       setValue('reminderTime', appointment.reminderTime);
       console.log('Appointment data loaded for editing');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading appointment:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
       navigate('/schedule');
     }
-  };
+  }, [setValue, toast, navigate]);
 
   const onSubmit = async (data: AppointmentFormData) => {
     setLoading(true);
@@ -113,11 +113,11 @@ export function AppointmentForm() {
         console.log('Appointment created successfully');
         navigate('/schedule');
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving appointment:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     } finally {

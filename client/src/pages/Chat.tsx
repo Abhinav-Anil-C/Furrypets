@@ -49,11 +49,11 @@ export function Chat() {
       };
       setMessages((prev) => [...prev, aiMessage]);
       console.log('AI response received');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error sending message:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     } finally {
@@ -71,11 +71,11 @@ export function Chat() {
         description: 'Chat history cleared',
       });
       console.log('Chat history cleared');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error clearing history:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     }

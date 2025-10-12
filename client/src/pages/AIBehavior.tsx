@@ -26,7 +26,7 @@ export function AIBehavior() {
       const response = await getBehaviorHistory();
       setHistory(response.detections);
       console.log('History loaded:', response.detections.length, 'detections');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading history:', error);
     }
   };
@@ -56,11 +56,11 @@ export function AIBehavior() {
         title: 'Analysis Complete',
         description: `Detected: ${response.result.behavior}`,
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error analyzing behavior:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     } finally {
@@ -85,11 +85,11 @@ export function AIBehavior() {
       });
       console.log('Detection saved');
       loadHistory();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error saving detection:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     }

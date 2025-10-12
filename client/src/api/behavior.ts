@@ -110,7 +110,7 @@ export const saveBehaviorDetection = async (data: { image: string; behavior: str
   // try {
   //   const response = await api.post('/api/behavior/save', data);
   //   return response.data;
-  // } catch (error: any) {
+  // } catch (error: unknown) {
   //   throw new Error(error?.response?.data?.message || error.message);
   // }
 };

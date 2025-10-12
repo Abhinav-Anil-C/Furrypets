@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Calendar as CalendarIcon, CheckCircle2, Clock } from 'lucide-react';
 import { getAppointments, deleteAppointment, markAppointmentComplete } from '@/api/appointments';
@@ -26,23 +26,23 @@ export function Schedule() {
     loadAppointments();
   }, []);
 
-  const loadAppointments = async () => {
+  const loadAppointments = useCallback(async () => {
     try {
       console.log('Loading appointments...');
       const response = await getAppointments();
       setAppointments(response.appointments);
       console.log('Appointments loaded:', response.appointments.length);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading appointments:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   const handleDeleteClick = (id: string) => {
     setAppointmentToDelete(id);
@@ -61,11 +61,11 @@ export function Schedule() {
         description: response.message,
       });
       console.log('Appointment deleted');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error deleting appointment:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     } finally {
@@ -84,11 +84,11 @@ export function Schedule() {
         description: response.message,
       });
       console.log('Appointment marked as complete');
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error marking appointment complete:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     }

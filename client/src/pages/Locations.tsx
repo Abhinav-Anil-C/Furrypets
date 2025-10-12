@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { MapPin, Phone, Navigation, Filter } from 'lucide-react';
 import { getLocations } from '@/api/locations';
 import { PetLocation } from '@/types/location';
@@ -26,7 +26,7 @@ export function Locations() {
     }
   }, [userLocation, selectedType]);
 
-  const getUserLocation = () => {
+  const getUserLocation = useCallback(() => {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -49,9 +49,9 @@ export function Locations() {
     } else {
       setUserLocation({ latitude: 40.7128, longitude: -74.006 });
     }
-  };
+  }, [toast]);
 
-  const loadLocations = async () => {
+  const loadLocations = useCallback(async () => {
     if (!userLocation) return;
 
     setLoading(true);
@@ -60,17 +60,17 @@ export function Locations() {
       const response = await getLocations(userLocation.latitude, userLocation.longitude, selectedType);
       setLocations(response.locations);
       console.log('Locations loaded:', response.locations.length);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Error loading locations:', error);
       toast({
         title: 'Error',
-        description: error.message,
+        description: error instanceof Error ? error.message : 'An error occurred',
         variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
-  };
+  }, [userLocation, selectedType, toast]);
 
   const handleGetDirections = (location: PetLocation) => {
     const url = `https://www.google.com/maps/dir/?api=1&destination=${location.latitude},${location.longitude}`;
