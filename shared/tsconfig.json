@@ -12,6 +12,10 @@
     "resolveJsonModule": true,
     "outDir": "./dist",
     "rootDir": "./",
+    "baseUrl": "./",
+    "paths": {
+      "shared/*": ["shared/*"]
+    },
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true
