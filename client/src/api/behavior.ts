@@ -97,7 +97,7 @@ export const saveBehaviorDetection = async (data: { image: string; behavior: str
           _id: Date.now().toString(),
           userId: 'user1',
           image: data.image,
-          behavior: data.behavior as any,
+          behavior: data.behavior as unknown,
           confidence: data.confidence,
           description: data.description,
           createdAt: new Date().toISOString(),

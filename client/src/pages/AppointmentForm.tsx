@@ -41,13 +41,6 @@ export function AppointmentForm() {
   const appointmentType = watch('type');
   const reminder = watch('reminder');
 
-  useEffect(() => {
-    loadPets();
-    if (isEditMode && id) {
-      loadAppointment(id);
-    }
-  }, [id, isEditMode]);
-
   const loadPets = useCallback(async () => {
     try {
       console.log('Loading pets for appointment form...');
@@ -91,6 +84,13 @@ export function AppointmentForm() {
       navigate('/schedule');
     }
   }, [setValue, toast, navigate]);
+
+  useEffect(() => {
+    loadPets();
+    if (isEditMode && id) {
+      loadAppointment(id);
+    }
+  }, [id, isEditMode, loadPets, loadAppointment]);
 
   const onSubmit = async (data: AppointmentFormData) => {
     setLoading(true);
@@ -171,7 +171,7 @@ export function AppointmentForm() {
 
             <div>
               <Label htmlFor="type">Appointment Type *</Label>
-              <Select value={appointmentType} onValueChange={(value) => setValue('type', value as any)}>
+              <Select value={appointmentType} onValueChange={(value) => setValue('type', value as unknown)}>
                 <SelectTrigger className="mt-1">
                   <SelectValue placeholder="Choose type" />
                 </SelectTrigger>
