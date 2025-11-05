@@ -4,13 +4,32 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-});
+let openai: OpenAI | null = null;
+let anthropic: Anthropic | null = null;
 
-const anthropic = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY,
-});
+function getOpenAIClient(): OpenAI {
+  if (!openai) {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error('OPENAI_API_KEY is not set in environment variables');
+    }
+    openai = new OpenAI({
+      apiKey: process.env.OPENAI_API_KEY,
+    });
+  }
+  return openai;
+}
+
+function getAnthropicClient(): Anthropic {
+  if (!anthropic) {
+    if (!process.env.ANTHROPIC_API_KEY) {
+      throw new Error('ANTHROPIC_API_KEY is not set in environment variables');
+    }
+    anthropic = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY,
+    });
+  }
+  return anthropic;
+}
 
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 1000;
@@ -20,9 +39,10 @@ async function sleep(ms: number): Promise<void> {
 }
 
 async function sendRequestToOpenAI(model: string, message: string): Promise<string> {
+  const client = getOpenAIClient();
   for (let i = 0; i < MAX_RETRIES; i++) {
     try {
-      const response = await openai.chat.completions.create({
+      const response = await client.chat.completions.create({
         model: model,
         messages: [{ role: 'user', content: message }],
         max_tokens: 1024,
@@ -40,10 +60,11 @@ async function sendRequestToOpenAI(model: string, message: string): Promise<stri
 }
 
 async function sendRequestToAnthropic(model: string, message: string): Promise<string> {
+  const client = getAnthropicClient();
   for (let i = 0; i < MAX_RETRIES; i++) {
     try {
       console.log(`Sending request to Anthropic with model: ${model} and message: ${message}`);
-      const response = await anthropic.messages.create({
+      const response = await client.messages.create({
         model: model,
         messages: [{ role: 'user', content: message }],
         max_tokens: 1024,
