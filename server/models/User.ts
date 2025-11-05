@@ -6,6 +6,9 @@ import { ROLES } from 'shared';
 export interface IUser extends Document {
   email: string;
   password: string;
+  name: string;
+  location: string;
+  photo: string;
   createdAt: Date;
   lastLoginAt: Date;
   isActive: boolean;
@@ -25,6 +28,20 @@ const schema = new Schema<IUser>({
     type: String,
     required: true,
     validate: { validator: isPasswordHash, message: 'Invalid password hash' },
+  },
+  name: {
+    type: String,
+    default: '',
+    trim: true,
+  },
+  location: {
+    type: String,
+    default: '',
+    trim: true,
+  },
+  photo: {
+    type: String,
+    default: '',
   },
   createdAt: {
     type: Date,
