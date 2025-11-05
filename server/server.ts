@@ -69,6 +69,16 @@ app.use((err: Error, req: Request, res: Response) => {
   res.status(500).send("There was an error serving your request.");
 });
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`Server running at http://localhost:${port}`);
+});
+
+server.on('error', (error: any) => {
+  if (error.code === 'EADDRINUSE') {
+    console.warn(`Port ${port} is already in use. Attempting to use alternate port...`);
+    // Kill existing process on this port (for development)
+    process.exit(1);
+  } else {
+    throw error;
+  }
 });

@@ -7,8 +7,7 @@
   "scripts": {
     "prestart": "npm run build:shared",
     "start": "tsx server.ts",
-    "predev": "npm run build:shared",
-    "dev": "concurrently \"npm run dev:shared\" \"npm run dev:server\"",
+    "dev": "npm run dev:server",
     "dev:server": "tsx watch server.ts",
     "build": "npm run build:shared && tsc",
     "build:shared": "cd ../shared && npm run build",
