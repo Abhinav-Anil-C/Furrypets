@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Camera, Upload, Loader2, Save, Share2, RotateCcw } from 'lucide-react';
 import { analyzeBehavior, saveBehaviorDetection, getBehaviorHistory } from '@/api/behavior';
 import { BehaviorAnalysisResult, BehaviorDetection } from '@/types/behavior';
@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/useToast';
 import { BottomNav } from '@/components/BottomNav';
-import { useEffect } from 'react';
 import { format } from 'date-fns';
 
 export function AIBehavior() {
@@ -22,12 +21,10 @@ export function AIBehavior() {
 
   const loadHistory = async () => {
     try {
-      console.log('Loading behavior detection history...');
       const response = await getBehaviorHistory();
       setHistory(response.detections);
-      console.log('History loaded:', response.detections.length, 'detections');
-    } catch (error: unknown) {
-      console.error('Error loading history:', error);
+    } catch (error) {
+      console.error("Error loading history:", error);
     }
   };
 
@@ -47,20 +44,19 @@ export function AIBehavior() {
     if (!selectedImage) return;
 
     setAnalyzing(true);
+
     try {
-      console.log('Analyzing dog behavior...');
       const response = await analyzeBehavior(selectedImage);
       setResult(response.result);
-      console.log('Analysis complete:', response.result.behavior);
+
       toast({
         title: 'Analysis Complete',
         description: `Detected: ${response.result.behavior}`,
       });
-    } catch (error: unknown) {
-      console.error('Error analyzing behavior:', error);
+    } catch (error) {
       toast({
         title: 'Error',
-        description: error instanceof Error ? error.message : 'An error occurred',
+        description: 'Failed to analyze image',
         variant: 'destructive',
       });
     } finally {
@@ -72,34 +68,26 @@ export function AIBehavior() {
     if (!result || !selectedImage) return;
 
     try {
-      console.log('Saving detection to history...');
       await saveBehaviorDetection({
         image: selectedImage,
         behavior: result.behavior,
         confidence: result.confidence,
         description: result.description,
       });
+
       toast({
         title: 'Success',
         description: 'Detection saved to history!',
       });
-      console.log('Detection saved');
+
       loadHistory();
-    } catch (error: unknown) {
-      console.error('Error saving detection:', error);
+    } catch (error) {
       toast({
         title: 'Error',
-        description: error instanceof Error ? error.message : 'An error occurred',
+        description: 'Failed to save detection',
         variant: 'destructive',
       });
     }
-  };
-
-  const handleShare = () => {
-    toast({
-      title: 'Share',
-      description: 'Sharing functionality coming soon!',
-    });
   };
 
   const handleReset = () => {
@@ -108,18 +96,7 @@ export function AIBehavior() {
   };
 
   const getBehaviorEmoji = (behavior: string) => {
-    const emojiMap: { [key: string]: string } = {
-      Happy: '🐶',
-      Angry: '😡',
-      Sad: '😔',
-      Sleeping: '💤',
-      Barking: '🐕',
-      Howling: '😲',
-      Dizzy: '😵',
-      Standing: '🐾',
-      Yawning: '😪',
-    };
-    return emojiMap[behavior] || '🐶';
+    return result?.emoji ?? "🐶";
   };
 
   return (
@@ -129,7 +106,9 @@ export function AIBehavior() {
           <h1 className="text-3xl font-bold bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
             AI Behavior Detection
           </h1>
-          <p className="text-muted-foreground mt-1">Understand your dog's emotions and behavior</p>
+          <p className="text-muted-foreground mt-1">
+            Understand your dog's emotions and behavior
+          </p>
         </div>
 
         <Card className="mb-6">
@@ -138,7 +117,8 @@ export function AIBehavior() {
               <div className="space-y-4">
                 <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-12 text-center">
                   <Camera className="h-16 w-16 mx-auto mb-4 text-muted-foreground/50" />
-                  <p className="text-muted-foreground mb-4">Select or capture a photo of your dog</p>
+                  <p className="text-muted-foreground mb-4">Select a photo of your dog</p>
+
                   <div className="flex gap-3 justify-center">
                     <Button asChild>
                       <label className="cursor-pointer">
@@ -147,6 +127,7 @@ export function AIBehavior() {
                         <input type="file" accept="image/*" capture="environment" onChange={handleImageSelect} className="hidden" />
                       </label>
                     </Button>
+
                     <Button variant="outline" asChild>
                       <label className="cursor-pointer">
                         <Upload className="h-4 w-4 mr-2" />
@@ -159,24 +140,21 @@ export function AIBehavior() {
               </div>
             ) : (
               <div className="space-y-4">
-                <div className="relative rounded-lg overflow-hidden">
-                  <img src={selectedImage} alt="Selected" className="w-full h-auto max-h-96 object-contain bg-muted" />
-                </div>
+                <img src={selectedImage} className="w-full rounded-lg max-h-96 object-contain bg-muted" />
 
                 {!result ? (
                   <div className="flex gap-3">
                     <Button onClick={handleReset} variant="outline" className="flex-1">
-                      <RotateCcw className="h-4 w-4 mr-2" />
-                      Retake
+                      <RotateCcw className="h-4 w-4 mr-2" /> Retake
                     </Button>
+
                     <Button onClick={handleAnalyze} disabled={analyzing} className="flex-1">
                       {analyzing ? (
                         <>
-                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                          Analyzing...
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Analyzing...
                         </>
                       ) : (
-                        'Analyze Behavior'
+                        "Analyze Behavior"
                       )}
                     </Button>
                   </div>
@@ -187,18 +165,16 @@ export function AIBehavior() {
                       <h3 className="text-2xl font-bold mb-2">{result.behavior}</h3>
                       <p className="text-lg text-primary font-semibold mb-4">{result.confidence}% confident</p>
                       <p className="text-muted-foreground mb-6">{result.description}</p>
+
                       <div className="flex gap-3">
                         <Button onClick={handleReset} variant="outline" className="flex-1">
-                          <RotateCcw className="h-4 w-4 mr-2" />
-                          Analyze Another
+                          <RotateCcw className="h-4 w-4 mr-2" /> Analyze Another
                         </Button>
                         <Button onClick={handleSave} variant="outline" className="flex-1">
-                          <Save className="h-4 w-4 mr-2" />
-                          Save
+                          <Save className="h-4 w-4 mr-2" /> Save
                         </Button>
-                        <Button onClick={handleShare} className="flex-1">
-                          <Share2 className="h-4 w-4 mr-2" />
-                          Share
+                        <Button onClick={() => {}} className="flex-1">
+                          <Share2 className="h-4 w-4 mr-2" /> Share
                         </Button>
                       </div>
                     </CardContent>
@@ -215,24 +191,17 @@ export function AIBehavior() {
               <CardTitle>Recent Detections</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {history.map((detection) => (
-                  <div
-                    key={detection._id}
-                    className="flex items-center gap-4 p-3 rounded-lg border hover:bg-muted/50 transition-colors"
-                  >
-                    <img src={detection.image} alt="Detection" className="w-16 h-16 rounded-lg object-cover" />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-2xl">{getBehaviorEmoji(detection.behavior)}</span>
-                        <span className="font-semibold">{detection.behavior}</span>
-                        <span className="text-sm text-muted-foreground">({detection.confidence}%)</span>
-                      </div>
-                      <p className="text-sm text-muted-foreground">{format(new Date(detection.createdAt), 'MMM d, yyyy h:mm a')}</p>
+              {history.map((d) => (
+                <div key={d._id} className="flex gap-4 p-3 border rounded-lg hover:bg-muted/30 transition">
+                  <img src={d.image} className="w-16 h-16 rounded object-cover" />
+                  <div className="flex-1">
+                    <div className="font-semibold">{d.behavior}</div>
+                    <div className="text-sm text-muted-foreground">
+                      {format(new Date(d.createdAt), "MMM d, yyyy h:mm a")}
                     </div>
                   </div>
-                ))}
-              </div>
+                </div>
+              ))}
             </CardContent>
           </Card>
         )}

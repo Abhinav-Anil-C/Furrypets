@@ -13,6 +13,7 @@ router.get('/', async (req: Request, res: Response) => {
 
   const lat = parseFloat(latitude as string);
   const lon = parseFloat(longitude as string);
+console.log("Loaded Google API Key:", process.env.GOOGLE_PLACES_API_KEY);
 
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   if (!apiKey) {
